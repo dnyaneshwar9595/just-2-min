@@ -23,7 +23,7 @@ b{display:block;height:100%;width:0;background:#e08a4f}
   if(k.length<22){t.textContent='Please open the full link you were sent.';return}
   try{
     const r=await fetch('page2.bin');if(!r.ok)throw 0;
-    const total=+r.headers.get('Content-Length')||9500000,rd=r.body.getReader(),parts=[];let n=0;
+    const total=+r.headers.get('Content-Length')||11500000,rd=r.body.getReader(),parts=[];let n=0;
     for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;b.style.width=Math.min(100,n/total*100)+'%'}
     const d=new Uint8Array(await new Blob(parts).arrayBuffer());
     const raw=Uint8Array.from(atob(k.slice(0,22).replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
