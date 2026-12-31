@@ -22,15 +22,18 @@ b{display:block;height:100%;width:0;background:#e08a4f}
   const k=location.hash.slice(1);
   if(k.length<22){t.textContent='Please open the full link you were sent.';return}
   try{
-    const r=await fetch('page.bin');if(!r.ok)throw 0;
-    const total=+r.headers.get('Content-Length')||7200000,rd=r.body.getReader(),parts=[];let n=0;
+    const r=await fetch('page2.bin');if(!r.ok)throw 0;
+    const total=+r.headers.get('Content-Length')||9500000,rd=r.body.getReader(),parts=[];let n=0;
     for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;b.style.width=Math.min(100,n/total*100)+'%'}
     const d=new Uint8Array(await new Blob(parts).arrayBuffer());
     const raw=Uint8Array.from(atob(k.slice(0,22).replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
     const key=await crypto.subtle.importKey('raw',raw,'AES-CBC',false,['decrypt']);
-    const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-CBC',iv:d.slice(0,16)},key,d.slice(16)));
+    const zip=await crypto.subtle.decrypt({name:'AES-CBC',iv:d.slice(0,16)},key,d.slice(16));
+    const html=await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     if(!html.startsWith('<!DOCTYPE'))throw 0;
-    document.open();document.write(html);document.close();
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    document.replaceChild(document.importNode(doc.documentElement,true),document.documentElement);
+    for(const o of document.querySelectorAll('script')){const s=document.createElement('script');s.textContent=o.textContent;o.replaceWith(s)}
   }catch(e){t.textContent='That did not open. Check your internet and the full link, then try again.'}
 })();
 </script>
