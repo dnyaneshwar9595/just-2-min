@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Just 2 min</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;background:#120c3b;color:#fbf4ff;font:20px/1.5 system-ui,sans-serif}
+main{padding:24px;width:min(100%,420px);box-sizing:border-box}
+h1{font:400 38px/1.1 Georgia,serif;margin:0 0 24px}
+i{display:block;height:8px;border-radius:9px;background:#2b2170;overflow:hidden}
+b{display:block;height:100%;width:0;background:#e08a4f}
+</style>
+</head>
+<body>
+<main><h1 id="t">Something is on its way to you</h1><i><b id="b"></b></i></main>
+<script>
+(async()=>{
+  const t=document.getElementById('t'),b=document.getElementById('b');
+  const k=location.hash.slice(1);
+  if(k.length<22){t.textContent='Please open the full link you were sent.';return}
+  try{
+    const r=await fetch('page.bin');if(!r.ok)throw 0;
+    const total=+r.headers.get('Content-Length')||7200000,rd=r.body.getReader(),parts=[];let n=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;b.style.width=Math.min(100,n/total*100)+'%'}
+    const d=new Uint8Array(await new Blob(parts).arrayBuffer());
+    const raw=Uint8Array.from(atob(k.slice(0,22).replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',raw,'AES-CBC',false,['decrypt']);
+    const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-CBC',iv:d.slice(0,16)},key,d.slice(16)));
+    if(!html.startsWith('<!DOCTYPE'))throw 0;
+    document.open();document.write(html);document.close();
+  }catch(e){t.textContent='That did not open. Check your internet and the full link, then try again.'}
+})();
+</script>
+</body>
+</html>
